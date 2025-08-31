@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Výsledky — pilot</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="container">
+    <h1>Průběžné výsledky (mock)</h1>
+    <nav>
+      <a href="index.html">Domů</a>
+      <a href="vote.html">Hlasovat</a>
+    </nav>
+  </header>
+  <main class="container">
+    <canvas id="chart"></canvas>
+    <p class="muted">Tahle stránka čte <code>results.json</code> a přičte lokální hlas pro ukázku.</p>
+  </main>
+  <script>
+    async function loadData() {
+      const resp = await fetch('results.json');
+      const data = await resp.json();
+      const local = localStorage.getItem('nn_vote_v1');
+      if (local) {
+        try {
+          const v = JSON.parse(local);
+          if (v.party && data[v.party] !== undefined) data[v.party] += 1;
+        } catch(e) {}
+      }
+      return data;
+    }
+    (async () => {
+      const data = await loadData();
+      const labels = Object.keys(data);
+      const values = Object.values(data);
+      const ctx = document.getElementById('chart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Hlasy', data: values }]},
+        options: { responsive:true, scales:{ y:{ beginAtZero:true } } }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hlasovat — pilot</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="container">
+    <h1>Hlasování (pilot)</h1>
+    <nav>
+      <a href="index.html">Domů</a>
+      <a href="results.html">Výsledky</a>
+    </nav>
+  </header>
+  <main class="container">
+    <form id="voteForm" class="card">
+      <label for="party">Koho byste volili dnes?</label>
+      <select id="party" required>
+        <option value="">— vyberte —</option>
+        <option>ANO</option>
+        <option>SPOLU</option>
+        <option>SPD</option>
+        <option>STAN</option>
+        <option>Piráti</option>
+        <option>Stačilo!</option>
+        <option>Motoristé</option>
+        <option>ČSSD</option>
+        <option>KSČM</option>
+        <option>Jiná / Nechci říct</option>
+      </select>
+      <label class="checkbox">
+        <input type="checkbox" id="consent" required> Souhlasím s pravidly pilotu (jeden prohlížeč = jeden hlas; neukládáme osobní údaje).
+      </label>
+      <button type="submit" class="cta">Odeslat hlas</button>
+      <p id="msg" class="muted"></p>
+    </form>
+  </main>
+  <script>
+    const key = 'nn_vote_v1';
+    const form = document.getElementById('voteForm');
+    const msg = document.getElementById('msg');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (localStorage.getItem(key)) { msg.textContent='Tento prohlížeč už hlasoval.'; return; }
+      const party = document.getElementById('party').value;
+      const consent = document.getElementById('consent').checked;
+      if (!party || !consent) return;
+      localStorage.setItem(key, JSON.stringify({party, ts: Date.now()}));
+      msg.innerHTML = 'Hlas zaznamenán (lokálně). <a href="results.html">Výsledky →</a>';
+    });
+  </script>
+</body>
+</html>
